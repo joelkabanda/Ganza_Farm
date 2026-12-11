@@ -1,0 +1,40 @@
+
+<a href="{{ url_for('dashboard') }}">
+    Dashboard
+</a>
+
+<a href="{{ url_for('milk_prices') }}">
+    Milk Prices
+</a>
+
+<a href="{{ url_for('milk_sales') }}">
+    Milk Sales
+</a>
+
+<a href="{{ url_for('farm.expenses') }}">
+    Expenses
+</a>
+
+<a href="{{ url_for('farm.cows') }}">
+    Cows
+</a>
+
+<a href="{{ url_for('farm.treatments') }}">
+    Treatments
+</a>
+
+<a href="{{ url_for('farm.reports') }}">
+    Reports
+</a>
+
+{% if g.user.role == 'admin' %}
+
+    <a href="{{ url_for('users') }}">
+        Users
+    </a>
+
+    <a href="{{ url_for('farm.backup') }}">
+        Backup
+    </a>
+
+{% endif %}

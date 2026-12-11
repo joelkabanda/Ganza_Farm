@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Create Account | Farm Management</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/login.css') }}">
+
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <div class="brand">
+
+            <div class="logo">🌿</div>
+
+            <h1>Farm Management System</h1>
+
+            <p>Milk and Financial Management</p>
+
+        </div>
+
+        <div class="login-card">
+
+            <h2>Create Account</h2>
+
+            <p>
+                Create your account and start managing farm records.
+            </p>
+
+            {% for message in get_flashed_messages() %}
+
+                <div class="message">
+
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+
+            <form method="POST"
+                  action="{{ url_for('register') }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token }}">
+
+                <!-- Full name -->
+
+                <label for="full_name">
+
+                    Full Name
+
+                </label>
+
+                <input type="text"
+                       id="full_name"
+                       name="full_name"
+                       placeholder="Enter your full name"
+                       autocomplete="name"
+                       required>
+
+
+                <!-- Username -->
+
+                <label for="username">
+
+                    Username
+
+                </label>
+
+                <input type="text"
+                       id="username"
+                       name="username"
+                       placeholder="Choose a username"
+                       autocomplete="username"
+                       required>
+
+
+                <!-- Password -->
+
+                <label for="password">
+
+                    Password
+
+                </label>
+
+                <input type="password"
+                       id="password"
+                       name="password"
+                       placeholder="Minimum 6 characters"
+                       minlength="6"
+                       autocomplete="new-password"
+                       required>
+
+
+                <!-- Confirm password -->
+
+                <label for="confirm_password">
+
+                    Confirm Password
+
+                </label>
+
+                <input type="password"
+                       id="confirm_password"
+                       name="confirm_password"
+                       placeholder="Repeat your password"
+                       minlength="6"
+                       autocomplete="new-password"
+                       required>
+
+
+                <!-- Show passwords -->
+
+                <label class="show-password">
+
+                    <input type="checkbox"
+                           onchange="togglePasswords()">
+
+                    Show passwords
+
+                </label>
+
+
+                <!-- Create account button -->
+
+                <button type="submit">
+
+                    Create Account
+
+                </button>
+
+            </form>
+
+
+            <!-- Login link -->
+
+            <p class="account-link">
+
+                Already have an account?
+
+                <a href="{{ url_for('login') }}">
+
+                    Sign In
+
+                </a>
+
+            </p>
+
+        </div>
+
+        <footer>
+
+            Farm Milk Management System
+
+        </footer>
+
+    </div>
+
+
+    <!-- JavaScript -->
+
+    <script>
+
+        function togglePasswords() {
+
+            const password =
+                document.getElementById("password");
+
+            const confirmPassword =
+                document.getElementById("confirm_password");
+
+            const type =
+                password.type === "password"
+                ? "text"
+                : "password";
+
+            password.type = type;
+
+            confirmPassword.type = type;
+
+        }
+
+    </script>
+
+</body>
+
+</html>

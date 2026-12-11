@@ -1,0 +1,127 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Login | Farm Management</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/login.css') }}">
+
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <div class="brand">
+
+            <div class="logo">🌿</div>
+
+            <h1>Farm Management System</h1>
+
+            <p>Milk and Financial Management</p>
+
+        </div>
+
+        <div class="login-card">
+
+            <h2>Welcome Back</h2>
+
+            <p>Sign in to access your farm records.</p>
+
+            {% for message in get_flashed_messages() %}
+
+                <div class="message">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+            <form method="POST"
+                  action="{{ url_for('login') }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token }}">
+
+                <label for="username">
+                    Username
+                </label>
+
+                <input type="text"
+                       id="username"
+                       name="username"
+                       placeholder="Enter your username"
+                       autocomplete="username"
+                       required>
+
+                <label for="password">
+                    Password
+                </label>
+
+                <input type="password"
+                       id="password"
+                       name="password"
+                       placeholder="Enter your password"
+                       autocomplete="current-password"
+                       required>
+
+                <label class="show-password">
+
+                    <input type="checkbox"
+                           onchange="togglePassword()">
+
+                    Show password
+
+                </label>
+
+                <button type="submit">
+                    Sign In
+                </button>
+
+            </form>
+
+            <p class="account-link">
+
+                Don't have an account?
+
+                <a href="{{ url_for('register') }}">
+                    Create Account
+                </a>
+
+            </p>
+
+        </div>
+
+        <footer>
+            Farm Milk Management System
+        </footer>
+
+    </div>
+
+    <script>
+
+        function togglePassword() {
+
+            const password =
+                document.getElementById("password");
+
+            password.type =
+                password.type === "password"
+                ? "text"
+                : "password";
+
+        }
+
+    </script>
+
+</body>
+
+</html>

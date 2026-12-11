@@ -1,0 +1,391 @@
+
+/* ==========================================
+   GENERAL STYLING
+   ========================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f5ef;
+    color: #26382c;
+}
+
+main {
+    max-width: 1200px;
+    margin: auto;
+    padding: 25px;
+}
+
+h2 {
+    color: #214e36;
+}
+
+.subtitle {
+    color: #68786d;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+
+/* ==========================================
+   HEADER
+   ========================================== */
+
+header {
+    background: #214e36;
+    color: white;
+    padding: 25px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 28px;
+}
+
+header p {
+    margin-bottom: 0;
+    color: #dcebdc;
+}
+
+
+/* ==========================================
+   USER NAVIGATION
+   ========================================== */
+
+.user-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding-top: 20px;
+    margin-top: 15px;
+    border-top: 1px solid #ffffff40;
+}
+
+.user-bar small {
+    color: #dcebdc;
+}
+
+.user-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.user-actions a,
+.user-actions button {
+    background: white;
+    color: #214e36;
+    text-decoration: none;
+    border: none;
+    padding: 12px 16px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.user-actions a:hover,
+.user-actions button:hover {
+    background: #dcebdc;
+}
+
+.user-actions form {
+    margin: 0;
+}
+
+
+/* ==========================================
+   DASHBOARD CARDS
+   ========================================== */
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.card {
+    background: white;
+    border-radius: 12px;
+    padding: 22px;
+    border-left: 5px solid #39865b;
+    box-shadow: 0 3px 10px #0000000d;
+}
+
+.card h3 {
+    font-size: 15px;
+    color: #68786d;
+    margin-top: 0;
+}
+
+.card h2 {
+    font-size: 30px;
+    color: #214e36;
+    margin-bottom: 5px;
+    overflow-wrap: anywhere;
+}
+
+.card p {
+    margin: 0;
+    color: #68786d;
+    font-size: 14px;
+}
+
+.expense-card {
+    border-left-color: #c85c45;
+}
+
+.card .negative {
+    color: #b42318;
+}
+
+.card .positive {
+    color: #214e36;
+}
+
+
+/* ==========================================
+   REPORT SECTIONS
+   ========================================== */
+
+.report {
+    background: white;
+    margin-top: 25px;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px #0000000d;
+}
+
+.report h2 {
+    margin-top: 0;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+
+/* ==========================================
+   TABLES
+   ========================================== */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    background: #214e36;
+    color: white;
+}
+
+th,
+td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+tbody tr:nth-child(even) {
+    background: #f7faf6;
+}
+
+tbody tr:hover {
+    background: #edf4eb;
+}
+
+
+/* ==========================================
+   FORMS
+   ========================================== */
+
+.user-form {
+    display: grid;
+    gap: 12px;
+    max-width: 600px;
+}
+
+.user-form label {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.user-form input,
+.user-form select,
+.user-form textarea {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ccd8ce;
+    border-radius: 7px;
+    font-size: 16px;
+    background: white;
+}
+
+.user-form input:focus,
+.user-form select:focus,
+.user-form textarea:focus {
+    outline: 2px solid #39865b;
+}
+
+.primary-button {
+    background: #214e36;
+    color: white;
+    border: none;
+    padding: 14px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.primary-button:hover {
+    background: #397b50;
+}
+
+
+/* ==========================================
+   USER STATUS
+   ========================================== */
+
+.status-active {
+    display: inline-block;
+    background: #e0f2e4;
+    color: #21633b;
+    padding: 6px 12px;
+    border-radius: 15px;
+    font-size: 13px;
+}
+
+.status-inactive {
+    display: inline-block;
+    background: #fce8e6;
+    color: #b42318;
+    padding: 6px 12px;
+    border-radius: 15px;
+    font-size: 13px;
+}
+
+
+/* ==========================================
+   NOTIFICATIONS
+   ========================================== */
+
+.flash-message {
+    padding: 14px;
+    background: #edf4eb;
+    border-left: 4px solid #39865b;
+    border-radius: 7px;
+    margin-bottom: 15px;
+    line-height: 1.5;
+}
+
+
+/* ==========================================
+   FOOTER
+   ========================================== */
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #68786d;
+    font-size: 13px;
+}
+
+
+/* ==========================================
+   TABLET RESPONSIVENESS
+   ========================================== */
+
+@media (max-width: 900px) {
+
+    .dashboard-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+
+/* ==========================================
+   MOBILE RESPONSIVENESS
+   ========================================== */
+
+@media (max-width: 600px) {
+
+    header {
+        padding: 18px;
+    }
+
+    header h1 {
+        font-size: 22px;
+    }
+
+    main {
+        padding: 12px;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .card {
+        padding: 13px;
+    }
+
+    .card h2 {
+        font-size: 21px;
+    }
+
+    .card h3 {
+        font-size: 13px;
+    }
+
+    .card p {
+        font-size: 12px;
+    }
+
+    .report {
+        padding: 14px;
+    }
+
+    .user-bar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .user-actions {
+        width: 100%;
+    }
+
+    .user-actions a,
+    .user-actions button {
+        padding: 10px 12px;
+        font-size: 13px;
+    }
+
+    th,
+    td {
+        padding: 10px;
+        font-size: 13px;
+    }
+
+}
+
+@media (max-width: 340px) {
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+.calculation-box {background:#edf4eb;border:1px solid #c7dfcb;border-radius:10px;padding:20px;color:#214e36;overflow-wrap:anywhere;}
+.primary-button:disabled {opacity:.55;cursor:not-allowed;}
+.chart-row{margin:12px 0}.bar{height:12px;border-radius:4px;min-width:0}.bar.income{background:#39865b}.bar.expense{background:#c85c45}.chart-row small{display:block;margin:4px 0}.user-actions{flex-wrap:wrap}pre{white-space:pre-wrap;overflow-wrap:anywhere}td{overflow-wrap:anywhere}

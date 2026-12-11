@@ -1,0 +1,186 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(
+        135deg,
+        #163d29,
+        #397b50
+    );
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 25px 15px;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 430px;
+    margin: auto;
+}
+
+/* Brand section */
+
+.brand {
+    text-align: center;
+    color: white;
+    margin-bottom: 25px;
+}
+
+.logo {
+    font-size: 48px;
+}
+
+.brand h1 {
+    font-size: 27px;
+    margin: 10px 0;
+}
+
+.brand p {
+    font-size: 14px;
+    color: #dcebdc;
+}
+
+/* Login and registration card */
+
+.login-card {
+    background: white;
+    padding: 30px;
+    border-radius: 18px;
+    box-shadow: 0 12px 35px #00000025;
+}
+
+.login-card h2 {
+    color: #214e36;
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+.login-card p {
+    color: #68786d;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Form labels */
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: bold;
+    color: #26382c;
+}
+
+/* Form input fields */
+
+input[type="text"],
+input[type="password"] {
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 20px;
+    border: 1px solid #ccd8ce;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+input:focus {
+    outline: 2px solid #39865b;
+}
+
+/* Show password */
+
+.show-password {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: normal;
+    margin-bottom: 20px;
+}
+
+.show-password input {
+    width: 17px;
+    height: 17px;
+    accent-color: #214e36;
+}
+
+/* Main button */
+
+button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 8px;
+    background: #214e36;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #397b50;
+}
+
+/* Notification messages */
+
+.message {
+    background: #edf4eb;
+    color: #214e36;
+    padding: 12px;
+    margin: 15px 0;
+    border-radius: 8px;
+    border-left: 4px solid #39865b;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* Login and registration links */
+
+.account-link {
+    text-align: center;
+    margin-top: 22px;
+    margin-bottom: 0;
+}
+
+.account-link a {
+    color: #214e36;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.account-link a:hover {
+    text-decoration: underline;
+}
+
+/* Footer */
+
+footer {
+    text-align: center;
+    color: #dcebdc;
+    margin-top: 25px;
+    font-size: 13px;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 480px) {
+
+    .login-card {
+        padding: 22px;
+    }
+
+    .brand h1 {
+        font-size: 23px;
+    }
+
+    .logo {
+        font-size: 40px;
+    }
+
+}

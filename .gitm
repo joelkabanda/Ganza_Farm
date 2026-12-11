@@ -1,0 +1,29 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Database files
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Security
+.secret_key
+.env
+.env.*
+
+# Backups
+backups/
+
+# ZIP files
+*.zip
+
+# Temporary files
+*.tmp
