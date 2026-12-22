@@ -1,186 +1,518 @@
 
+/* ==========================================
+   GANZA FARM DAIRY MANAGEMENT
+   Login and Registration Styles
+========================================== */
+
+:root {
+    --primary-green: #214e36;
+    --dark-green: #153d29;
+    --light-green: #34784b;
+    --white: #ffffff;
+    --text-dark: #203b2c;
+    --text-muted: #6b756e;
+    --border-color: #d5ddd7;
+}
+
+/* Reset default browser styling */
+
 * {
+    margin: 0;
+    padding: 0;
     box-sizing: border-box;
 }
 
+/* Page background */
+
 body {
-    margin: 0;
-    font-family: Arial, sans-serif;
+    font-family: Arial, Helvetica, sans-serif;
     background: linear-gradient(
         135deg,
-        #163d29,
-        #397b50
+        #153d29,
+        #214e36,
+        #34784b
     );
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 25px 15px;
+    padding: 30px 20px;
+    color: var(--text-dark);
 }
 
-.login-container {
+/* Main page container */
+
+.container,
+.login-container,
+.register-container,
+.auth-container,
+.auth-wrapper,
+.login-wrapper {
     width: 100%;
-    max-width: 430px;
+    max-width: 480px;
     margin: auto;
 }
 
-/* Brand section */
+/* ==========================================
+   FARM BRANDING
+========================================== */
 
-.brand {
+.farm-brand,
+.brand,
+.brand-header {
     text-align: center;
-    color: white;
-    margin-bottom: 25px;
+    color: var(--white);
+    margin-bottom: 28px;
 }
 
-.logo {
-    font-size: 48px;
+/* Cow photograph */
+
+.farm-logo,
+.farm-brand img,
+.brand img,
+.brand-header img {
+    display: block;
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 50%;
+    border: 4px solid var(--white);
+    margin: 0 auto 18px;
+    background-color: #e8f2e9;
+    font-size: 0;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.2);
 }
 
-.brand h1 {
-    font-size: 27px;
-    margin: 10px 0;
+/* Main farm heading */
+
+.farm-brand h1,
+.brand h1,
+.brand-header h1 {
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--white);
+    margin-bottom: 12px;
 }
 
-.brand p {
-    font-size: 14px;
-    color: #dcebdc;
-}
+/* Farm subtitle */
 
-/* Login and registration card */
-
-.login-card {
-    background: white;
-    padding: 30px;
-    border-radius: 18px;
-    box-shadow: 0 12px 35px #00000025;
-}
-
-.login-card h2 {
-    color: #214e36;
-    margin-top: 0;
-    margin-bottom: 10px;
-}
-
-.login-card p {
-    color: #68786d;
-    font-size: 14px;
+.farm-brand p,
+.brand p,
+.brand-header p {
+    font-size: 16px;
     line-height: 1.5;
+    color: #e0eee3;
 }
 
-/* Form labels */
+/* ==========================================
+   LOGIN AND REGISTRATION CARD
+========================================== */
+
+.login-card,
+.register-card,
+.auth-card,
+.form-card,
+.card {
+    background-color: var(--white);
+    width: 100%;
+    padding: 32px;
+    border-radius: 20px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+}
+
+/* Card heading */
+
+.login-card h2,
+.register-card h2,
+.auth-card h2,
+.form-card h2,
+.card h2 {
+    color: var(--primary-green);
+    font-size: 27px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+/* Welcome message */
+
+.subtitle,
+.description,
+.login-description,
+.form-description {
+    color: var(--text-muted);
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 22px;
+}
+
+.login-card > p,
+.register-card > p,
+.auth-card > p,
+.card > p {
+    color: var(--text-muted);
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+/* ==========================================
+   FORM ELEMENTS
+========================================== */
+
+form {
+    width: 100%;
+}
+
+.form-group,
+.input-group,
+.field {
+    margin-bottom: 20px;
+}
+
+/* Input labels */
 
 label {
     display: block;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-dark);
     margin-bottom: 8px;
-    font-size: 14px;
-    font-weight: bold;
-    color: #26382c;
 }
 
-/* Form input fields */
+/* Text fields */
 
-input[type="text"],
-input[type="password"] {
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+select,
+textarea {
+    display: block;
     width: 100%;
-    padding: 14px;
-    margin-bottom: 20px;
-    border: 1px solid #ccd8ce;
-    border-radius: 8px;
+    padding: 14px 16px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background-color: #ffffff;
+    color: var(--text-dark);
+    font-family: inherit;
     font-size: 16px;
+    outline: none;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
 }
 
-input:focus {
-    outline: 2px solid #39865b;
+/* Input placeholders */
+
+input::placeholder,
+textarea::placeholder {
+    color: #909990;
 }
 
-/* Show password */
+/* Selected input */
 
-.show-password {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: normal;
-    margin-bottom: 20px;
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--light-green);
+    box-shadow: 0 0 0 3px rgba(52, 120, 75, 0.12);
 }
 
-.show-password input {
-    width: 17px;
-    height: 17px;
-    accent-color: #214e36;
-}
+/* ==========================================
+   LOGIN AND REGISTER BUTTONS
+========================================== */
 
-/* Main button */
-
-button {
+button,
+.btn,
+.btn-primary,
+.login-btn,
+.register-btn,
+button[type="submit"],
+input[type="submit"] {
+    display: block;
     width: 100%;
     padding: 15px;
+    margin-top: 12px;
     border: none;
-    border-radius: 8px;
-    background: #214e36;
-    color: white;
+    border-radius: 10px;
+    background-color: var(--primary-green);
+    color: var(--white);
+    font-family: inherit;
     font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-button:hover {
-    background: #397b50;
-}
-
-/* Notification messages */
-
-.message {
-    background: #edf4eb;
-    color: #214e36;
-    padding: 12px;
-    margin: 15px 0;
-    border-radius: 8px;
-    border-left: 4px solid #39865b;
-    font-size: 14px;
-    line-height: 1.5;
-}
-
-/* Login and registration links */
-
-.account-link {
+    font-weight: 600;
     text-align: center;
-    margin-top: 22px;
-    margin-bottom: 0;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease,
+                transform 0.2s ease;
 }
 
-.account-link a {
-    color: #214e36;
-    font-weight: bold;
+/* Button hover */
+
+button:hover,
+.btn:hover,
+.btn-primary:hover,
+.login-btn:hover,
+.register-btn:hover,
+input[type="submit"]:hover {
+    background-color: var(--light-green);
+}
+
+/* Button pressed */
+
+button:active,
+.btn:active {
+    transform: scale(0.98);
+}
+
+/* Keyboard accessibility */
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid #75b88a;
+    outline-offset: 3px;
+}
+
+/* Disabled buttons */
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* ==========================================
+   LOGIN AND REGISTRATION LINKS
+========================================== */
+
+a {
+    color: var(--primary-green);
+    font-weight: 600;
     text-decoration: none;
 }
 
-.account-link a:hover {
+a:hover {
     text-decoration: underline;
 }
 
-/* Footer */
-
-footer {
+.register-link,
+.login-link,
+.auth-link,
+.auth-footer,
+.form-footer,
+.switch-link {
     text-align: center;
-    color: #dcebdc;
-    margin-top: 25px;
-    font-size: 13px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-muted);
+    margin-top: 22px;
 }
 
-/* Mobile responsiveness */
+/* ==========================================
+   SYSTEM NOTIFICATIONS
+========================================== */
 
-@media (max-width: 480px) {
+.flash,
+.alert,
+.message {
+    padding: 13px 15px;
+    margin-bottom: 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+    background-color: #edf5ee;
+    color: #214e36;
+    border: 1px solid #c7dfcd;
+}
 
-    .login-card {
-        padding: 22px;
+/* Error messages */
+
+.flash.error,
+.flash.danger,
+.alert-danger,
+.alert-error,
+.error-message {
+    background-color: #fde8e8;
+    color: #a32222;
+    border: 1px solid #efb4b4;
+}
+
+/* Successful messages */
+
+.flash.success,
+.alert-success,
+.success-message {
+    background-color: #e5f5e9;
+    color: #216b36;
+    border: 1px solid #b6ddbf;
+}
+
+/* Warning messages */
+
+.flash.warning,
+.alert-warning {
+    background-color: #fff4d9;
+    color: #87620c;
+    border: 1px solid #efd28a;
+}
+
+/* Information messages */
+
+.flash.info,
+.alert-info {
+    background-color: #e7f1ff;
+    color: #245b9b;
+    border: 1px solid #b8d5f5;
+}
+
+/* ==========================================
+   PASSWORD REQUIREMENTS
+========================================== */
+
+.password-hint,
+.help-text,
+small {
+    display: block;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 7px;
+}
+
+/* ==========================================
+   PAGE FOOTER
+========================================== */
+
+footer,
+.page-footer {
+    text-align: center;
+    margin-top: 25px;
+    color: #dcebe0;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* ==========================================
+   TABLET RESPONSIVENESS
+========================================== */
+
+@media screen and (max-width: 768px) {
+
+    body {
+        padding: 25px 18px;
     }
 
-    .brand h1 {
+    .farm-brand h1,
+    .brand h1,
+    .brand-header h1 {
+        font-size: 27px;
+    }
+
+    .login-card,
+    .register-card,
+    .auth-card,
+    .form-card,
+    .card {
+        padding: 28px;
+    }
+}
+
+/* ==========================================
+   MOBILE PHONE RESPONSIVENESS
+========================================== */
+
+@media screen and (max-width: 480px) {
+
+    body {
+        padding: 20px 15px;
+    }
+
+    .container,
+    .login-container,
+    .register-container,
+    .auth-container,
+    .auth-wrapper,
+    .login-wrapper {
+        max-width: 100%;
+    }
+
+    .farm-brand,
+    .brand,
+    .brand-header {
+        margin-bottom: 22px;
+    }
+
+    .farm-logo,
+    .farm-brand img,
+    .brand img,
+    .brand-header img {
+        width: 100px;
+        height: 100px;
+        margin-bottom: 15px;
+    }
+
+    .farm-brand h1,
+    .brand h1,
+    .brand-header h1 {
+        font-size: 24px;
+        line-height: 1.3;
+    }
+
+    .farm-brand p,
+    .brand p,
+    .brand-header p {
+        font-size: 14px;
+    }
+
+    .login-card,
+    .register-card,
+    .auth-card,
+    .form-card,
+    .card {
+        padding: 24px 20px;
+        border-radius: 16px;
+    }
+
+    .login-card h2,
+    .register-card h2,
+    .auth-card h2,
+    .card h2 {
         font-size: 23px;
     }
 
-    .logo {
-        font-size: 40px;
+    label {
+        font-size: 14px;
     }
 
+    input,
+    select,
+    textarea {
+        font-size: 16px;
+    }
+
+    button,
+    .btn,
+    .btn-primary {
+        min-height: 48px;
+    }
 }
+
+/* Very small phones */
+
+@media screen and (max-width: 360px) {
+
+    body {
+        padding: 15px 10px;
+    }
+
+    .farm-brand h1,
+    .brand h1 {
+        font-size: 21px;
+    }
+
+    .login-card,
+    .register-card,
+    .auth-card,
+    .card {
+        padding: 20px 15px;
+    }
+}
+
+/* END OF LOGIN STYLES */
