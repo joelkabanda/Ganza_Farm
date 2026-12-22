@@ -201,11 +201,13 @@ class AdministratorSetupTests(unittest.TestCase):
 
     def test_first_administrator_and_existing_attendant(self):
         page = self.client.get("/register")
-        self.assertIn(b"Administrator (Boss)", page.data)
+        self.assertIn(b'<option value="admin">Administrator (Boss)</option>', page.data)
         # The original attendant remains; creating the first admin is separate.
         self.assertEqual(self.register("boss", "admin").status_code, 302)
         self.assertEqual(self.count_admins(), 1)
-        self.assertNotIn(b"Administrator (Boss)", self.client.get("/register").data)
+        page = self.client.get("/register")
+        self.assertIn(b'<option value="admin" disabled>Administrator (Boss)</option>', page.data)
+        self.assertIn(b"An administrator account already exists", page.data)
         # A crafted role submission after setup must not create another admin.
         self.assertEqual(self.register("intruder", "admin").status_code, 302)
         self.assertEqual(self.count_admins(), 1)
@@ -222,7 +224,9 @@ class AdministratorSetupTests(unittest.TestCase):
 
     def test_remote_client_cannot_bootstrap_administrator(self):
         remote = {"environ_overrides": {"REMOTE_ADDR": "192.168.1.12"}}
-        self.assertNotIn(b"Administrator (Boss)", self.client.get("/register", **remote).data)
+        page = self.client.get("/register", **remote)
+        self.assertIn(b'<option value="admin" disabled>Administrator (Boss)</option>', page.data)
+        self.assertIn(b"only available on the server computer", page.data)
         self.assertEqual(self.register("remoteadmin", "admin", **remote).status_code, 302)
         self.assertEqual(self.count_admins(), 0)
         self.assertEqual(self.register("forwarded", "admin", headers={"X-Forwarded-For": "192.168.1.12"}).status_code, 302)

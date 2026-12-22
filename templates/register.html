@@ -55,15 +55,17 @@
                        name="csrf_token"
                        value="{{ csrf_token }}">
 
-                {% if can_create_admin %}
                 <label for="role">Account Type</label>
-                <select id="role" name="role" required>
+                <select id="role" name="role" required aria-describedby="role-help">
                     <option value="attendant">Farm Attendant</option>
-                    <option value="admin">Administrator (Boss)</option>
+                    <option value="admin"{% if not can_create_admin %} disabled{% endif %}>Administrator (Boss)</option>
                 </select>
-                <p class="setup-note">First-time setup: select Administrator (Boss) to unlock Cash Management. This option disappears after the first administrator is registered.</p>
+                {% if can_create_admin %}
+                <p class="setup-note" id="role-help">First-time setup: select Administrator (Boss) to unlock Cash Management.</p>
+                {% elif admin_exists %}
+                <p class="setup-note" id="role-help">An administrator account already exists. <a href="{{ url_for('login') }}">Sign in as an administrator</a> to access Cash Management or create additional administrators from User Management. Attendants can register here without approval.</p>
                 {% else %}
-                <p class="setup-note">This page creates Farm Attendant accounts. Administrators create additional administrators from User Management.</p>
+                <p class="setup-note" id="role-help">First administrator setup is only available on the server computer at <strong>http://127.0.0.1:5000/register</strong>. Attendants can register here normally.</p>
                 {% endif %}
 
                 <!-- Full name -->

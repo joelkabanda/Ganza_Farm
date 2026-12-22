@@ -212,9 +212,12 @@ def register():
                 flash("Database temporarily unavailable. Please try again.")
 
     with closing(get_db_connection()) as conn:
-        can_create_admin = local_admin_setup_allowed(conn)
+        # Use a single read snapshot for the selector and its explanation.
+        conn.execute("BEGIN")
+        admin_exists = conn.execute("SELECT 1 FROM users WHERE role='admin' LIMIT 1").fetchone() is not None
+        can_create_admin = not admin_exists and local_admin_setup_allowed(conn)
 
-    return render_template("register.html", can_create_admin=can_create_admin)
+    return render_template("register.html", can_create_admin=can_create_admin, admin_exists=admin_exists)
 
 
 # ==========================================
