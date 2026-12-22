@@ -2,6 +2,7 @@
 import tempfile
 import unittest
 import sqlite3
+from contextlib import closing
 
 from pathlib import Path
 from datetime import date, timedelta
@@ -29,7 +30,7 @@ class Smoke(unittest.TestCase):
                 # 1. INITIALIZE TEST DATABASE
                 # =====================================
 
-                with sqlite3.connect(database.DATABASE) as c:
+                with closing(sqlite3.connect(database.DATABASE)) as c, c:
 
                     c.executescript(
                         (database.BASE_DIR / "schema.sql").read_text()
@@ -197,7 +198,7 @@ class Smoke(unittest.TestCase):
                 # 11. VERIFY FINANCIAL CALCULATIONS
                 # =====================================
 
-                with sqlite3.connect(database.DATABASE) as c:
+                with closing(sqlite3.connect(database.DATABASE)) as c, c:
 
                     financial_results = c.execute(
                         """
@@ -361,7 +362,7 @@ class Smoke(unittest.TestCase):
                 # 19. VERIFY ATTENDANT PRICE IN DATABASE
                 # =====================================
 
-                with sqlite3.connect(database.DATABASE) as c:
+                with closing(sqlite3.connect(database.DATABASE)) as c, c:
 
                     new_price = c.execute(
                         """
