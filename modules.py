@@ -56,7 +56,7 @@ def expenses():
             if cow and category and category[0]=='Treatment': raise ValueError('Use Cow Treatments for individual treatment costs.')
             c.execute('INSERT INTO expenses(expense_date,category_id,cow_id,description,amount,recorded_by) VALUES(?,?,?,?,?,?)',(day('expense_date'),cat,cow,required('description'),amount(),g.user['user_id']))
         return save(action,'farm.expenses')
-    with closing(get_db_connection()) as c: return render_template('expenses.html',rows=c.execute('SELECT * FROM v_farm_expenses ORDER BY expense_date DESC,expense_id DESC').fetchall(),**choices(c))
+    with closing(get_db_connection()) as c: return render_template('expenses.html',rows=c.execute('SELECT v.*, e.recorded_by AS owner_id FROM v_farm_expenses v JOIN expenses e USING(expense_id) ORDER BY v.expense_date DESC,v.expense_id DESC').fetchall(),**choices(c))
 @bp.route('/treatments',methods=['GET','POST'])
 @login_required
 def treatments():
@@ -70,7 +70,7 @@ def treatments():
             eid=c.execute('INSERT INTO expenses(expense_date,category_id,cow_id,description,amount,recorded_by) VALUES(?,?,?,?,?,?)',(d,cat[0],int(required('cow_id')),diagnosis+' — '+treatment,amount(),g.user['user_id'])).lastrowid
             c.execute('INSERT INTO cow_treatments(expense_id,diagnosis,treatment_given,veterinarian,next_visit_date,notes) VALUES(?,?,?,?,?,?)',(eid,diagnosis,treatment,request.form.get('veterinarian',''),next_day,request.form.get('notes','')))
         return save(action,'farm.treatments')
-    with closing(get_db_connection()) as c: return render_template('treatments.html',rows=c.execute('SELECT * FROM v_cow_treatments ORDER BY treatment_date DESC,treatment_id DESC').fetchall(),**choices(c))
+    with closing(get_db_connection()) as c: return render_template('treatments.html',rows=c.execute('SELECT v.*, e.recorded_by AS owner_id FROM v_cow_treatments v JOIN cow_treatments t USING(treatment_id) JOIN expenses e USING(expense_id) ORDER BY v.treatment_date DESC,v.treatment_id DESC').fetchall(),**choices(c))
 def period():
     anchor=date.fromisoformat(request.args.get('date',date.today().isoformat())); p=request.args.get('period','monthly')
     if p=='daily': start=end=anchor
@@ -102,10 +102,32 @@ def reports():
     try: p,anchor,start,end=period()
     except (ValueError,OverflowError): abort(400)
     with closing(get_db_connection()) as c:
-        rows=c.execute('SELECT * FROM v_daily_finances WHERE transaction_date BETWEEN ? AND ? ORDER BY transaction_date',(start,end)).fetchall()
-    headers=['Date','Cups','Income (UGX)','Expenses (UGX)','Net income (UGX)']; totals=[sum(r[i] for r in rows) for i in range(1,5)]
-    if request.args.get('format'): return export('Financial report '+start+' to '+end,headers,[list(r) for r in rows]+[['TOTAL',*totals]],request.args['format'])
-    return render_template('reports.html',rows=rows,headers=headers,totals=totals,period=p,anchor=anchor,start=start,end=end)
+        c.execute('BEGIN')
+        rows=c.execute('SELECT * FROM v_financial_report WHERE transaction_date BETWEEN ? AND ? ORDER BY transaction_date',(start,end)).fetchall()
+        activity = c.execute("""
+            SELECT withdrawal_date AS date, 'Boss withdrawal' AS type, amount AS amount,
+                   signer_name AS signed_by, COALESCE(note,'') AS details, signed_at AS recorded_at
+            FROM boss_withdrawals WHERE withdrawal_date BETWEEN ? AND ?
+            UNION ALL
+            SELECT reset_date, 'Accounting reset', closing_balance, signer_name,
+                   note || ' | Income: ' || closing_income || '; Expenses: ' || closing_expenses ||
+                   '; Cups: ' || closing_cups || '; Withdrawals: ' || closing_withdrawals,
+                   reset_at
+            FROM accounting_resets WHERE reset_date BETWEEN ? AND ?
+            UNION ALL
+            SELECT deletion_date, 'Entry deleted', original_amount, actor_name,
+                   entry_type || ' #' || entry_id || ' | ' || details, deleted_at
+            FROM entry_deletions WHERE deletion_date BETWEEN ? AND ?
+            ORDER BY date, recorded_at, type
+        """, (start,end,start,end,start,end)).fetchall()
+    headers=['Date','Cups','Income (UGX)','Expenses (UGX)','Operating profit (UGX)','Withdrawals (UGX)','Net after withdrawals (UGX)']
+    activity_headers=['Date','Action','Amount / closing balance (UGX)','Recorded / signed by','Details','Recorded at (UTC)']
+    totals=[sum(r[i] for r in rows) for i in range(1,len(headers))]
+    if request.args.get('format'):
+        if request.args.get('section') == 'activity':
+            return export('Accounting activity '+start+' to '+end,activity_headers,[list(r) for r in activity],request.args['format'])
+        return export('Financial report '+start+' to '+end,headers,[list(r) for r in rows]+[['TOTAL',*totals]],request.args['format'])
+    return render_template('reports.html',rows=rows,headers=headers,totals=totals,period=p,anchor=anchor,start=start,end=end,activity=activity,activity_headers=activity_headers)
 @bp.get('/cows/<int:id>')
 @login_required
 def cow_detail(id):

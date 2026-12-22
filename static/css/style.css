@@ -460,3 +460,21 @@ footer {
 }
 
 /* END OF STYLESHEET */
+
+/* Cash management and record correction actions */
+.danger-button {
+    background: #a32626;
+    color: #fff;
+    border: 0;
+    border-radius: 7px;
+    padding: 9px 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.danger-button:hover, .danger-button:focus-visible { background: #7c1919; }
+.delete-form { margin: 0; }
+.cash-link { display: inline-block; padding: 10px 0; font-weight: 700; }
+@media (max-width: 600px) {
+    .user-form .danger-button, .user-form .primary-button { width: 100%; min-height: 44px; }
+    .delete-form .danger-button { min-height: 44px; }
+}

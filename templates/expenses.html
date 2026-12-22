@@ -1,5 +1,5 @@
 {% extends 'milk_base.html' %}{% from 'forms.html' import
-csrf,field,cow_select,table with context %}{% block content %}
+csrf,field,cow_select,deletable_table with context %}{% block content %}
 <section class="report">
   <h2>Record Expense</h2>
   <form method="post" class="user-form">
@@ -19,7 +19,7 @@ csrf,field,cow_select,table with context %}{% block content %}
 </section>
 <section class="report">
   <h2>Expense history</h2>
-  {{ table(['ID','Date','Category','Tag','Cow','Description','UGX','Recorded
-  by'],rows) }}
+  {{ deletable_table(['ID','Date','Category','Tag','Cow','Description','UGX','Recorded
+  by'],rows,'expense') }}
 </section>
 {% endblock %}

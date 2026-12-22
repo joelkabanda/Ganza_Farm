@@ -1,4 +1,4 @@
-{% extends 'milk_base.html' %}{% from 'forms.html' import csrf,field with
+{% extends 'milk_base.html' %}{% from 'forms.html' import csrf,field,delete_button with
 context %}{% block content %}
 <section class="report">
   <h2>Register Cow</h2>
@@ -21,7 +21,7 @@ context %}{% block content %}
         <th>Name</th>
         <th>Breed</th>
         <th>Status</th>
-        <th>Report</th>
+        <th>Report</th><th>Action</th>
       </tr>
       {% for cow in cows %}
       <tr>
@@ -52,10 +52,11 @@ context %}{% block content %}
             >View report</a
           >
         </td>
+        <td>{{ delete_button("cow", cow.cow_id, cow.registered_by) }}</td>
       </tr>
       {% else %}
       <tr>
-        <td colspan="5">No cows registered.</td>
+        <td colspan="6">No cows registered.</td>
       </tr>
       {% endfor %}
     </table>

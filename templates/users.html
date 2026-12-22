@@ -1,3 +1,4 @@
+{% from 'forms.html' import delete_button with context %}
 
 <!DOCTYPE html>
 <html lang="en">
@@ -205,7 +206,7 @@
 
                             <th>Role</th>
 
-                            <th>Status</th>
+                            <th>Status</th><th>Action</th>
 
                         </tr>
 
@@ -263,13 +264,14 @@
 
                             </td>
 
+                            <td>{% if user.user_id != g.user.user_id %}{{ delete_button("user", user.user_id) }}{% endif %}</td>
                         </tr>
 
                         {% else %}
 
                         <tr>
 
-                            <td colspan="5">
+                            <td colspan="6">
 
                                 No users registered.
 

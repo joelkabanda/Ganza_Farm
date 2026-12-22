@@ -1,0 +1,87 @@
+{% extends 'milk_base.html' %}
+{% from 'forms.html' import csrf, delete_button with context %}
+{% block title %}Cash Management | GANZA{% endblock %}
+{% block content %}
+<h2>Cash Management</h2>
+<p class="subtitle">
+    Current accounting cycle · {% if reset %}Started {{ reset.reset_date }} (reset #{{ reset.reset_id }}){% else %}Since records began{% endif %}
+</p>
+<div class="dashboard-grid">
+    <div class="card"><h3>Net Income Available</h3><h2>UGX {{ '{:,}'.format(net_income) }}</h2></div>
+    <div class="card"><h3>Milk Income</h3><h2>UGX {{ '{:,}'.format(income) }}</h2></div>
+    <div class="card"><h3>Expenses</h3><h2>UGX {{ '{:,}'.format(expenses) }}</h2></div>
+    <div class="card"><h3>Boss Withdrawals</h3><h2>UGX {{ '{:,}'.format(withdrawals) }}</h2></div>
+    <div class="card"><h3>Cups Sold</h3><h2>{{ '{:,}'.format(cups) }}</h2></div>
+</div>
+
+<section class="report">
+    <h2>Boss Withdrawal &amp; Signature</h2>
+    <p>Available net income = milk income − expenses − boss withdrawals. The boss signs using the administrator account password.</p>
+    {% if net_income > 0 %}
+    <form method="post" action="{{ url_for('finance.withdraw') }}" class="user-form">
+        {{ csrf() }}
+        <input type="hidden" name="cycle" value="{{ reset.reset_id if reset else 0 }}">
+        <input type="hidden" name="expected_balance" value="{{ net_income }}">
+        <label for="withdrawal-mode">Withdrawal type</label>
+        <select id="withdrawal-mode" name="mode" required>
+            <option value="partial">Take part of available income</option>
+            <option value="full">Take all available income (UGX {{ '{:,}'.format(net_income) }})</option>
+        </select>
+        <label for="withdrawal-amount">Partial amount (UGX) — leave blank for full withdrawal</label>
+        <input id="withdrawal-amount" name="amount" type="number" min="1" max="{{ net_income }}" inputmode="numeric">
+        <label for="withdrawal-note">Reason / note (optional)</label>
+        <input id="withdrawal-note" name="note" maxlength="250">
+        <p>Signed by: <strong>{{ g.user.full_name }}</strong></p>
+        <label for="withdrawal-password">Confirm signature with your account password</label>
+        <input id="withdrawal-password" name="password" type="password" autocomplete="current-password" required>
+        <button type="submit" class="primary-button" onclick="return confirm('Confirm that the boss has received this money?');">Sign and record withdrawal</button>
+    </form>
+    {% else %}
+    <p>No positive balance is available to withdraw.</p>
+    {% endif %}
+</section>
+
+<section class="report">
+    <h2>Reset Current Accounting Cycle</h2>
+    <p>Set the current milk income, net income, expenses, withdrawn amount and cups sold to zero together. All historical records stay in Reports. A reset does not itself record a cash withdrawal.</p>
+    <form method="post" action="{{ url_for('finance.reset') }}" class="user-form">
+        {{ csrf() }}
+        <input type="hidden" name="cycle" value="{{ reset.reset_id if reset else 0 }}">
+        <input type="hidden" name="expected_income" value="{{ income }}">
+        <input type="hidden" name="expected_expenses" value="{{ expenses }}">
+        <input type="hidden" name="expected_cups" value="{{ cups }}">
+        <input type="hidden" name="expected_withdrawals" value="{{ withdrawals }}">
+        <input type="hidden" name="expected_net_income" value="{{ net_income }}">
+        <label for="reset-note">Reason for reset</label>
+        <input id="reset-note" name="note" maxlength="250" required>
+        <label for="reset-confirm">Type RESET to confirm</label>
+        <input id="reset-confirm" name="confirm" required autocomplete="off">
+        <label for="reset-password">Administrator password</label>
+        <input id="reset-password" name="password" type="password" autocomplete="current-password" required>
+        <button class="danger-button" type="submit">Reset all current totals</button>
+    </form>
+</section>
+
+<section class="report">
+    <h2>Signed Withdrawal History</h2>
+    <div class="table-container"><table>
+        <thead><tr><th>Date</th><th>Amount (UGX)</th><th>Signed by</th><th>Signed at (UTC)</th><th>Note</th><th>Action</th></tr></thead>
+        <tbody>
+        {% for w in withdrawals_history %}
+            <tr><td>{{ w.withdrawal_date }}</td><td>{{ '{:,}'.format(w.amount) }}</td><td>{{ w.signer_name }}</td><td>{{ w.signed_at }}</td><td>{{ w.note }}</td><td>{{ delete_button('withdrawal',w.withdrawal_id) }}</td></tr>
+        {% else %}<tr><td colspan="6">No withdrawals yet.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+</section>
+<section class="report">
+    <h2>Accounting Cycle Reset History</h2>
+    <div class="table-container"><table>
+        <thead><tr><th>Reset date</th><th>Milk income</th><th>Expenses</th><th>Cups</th><th>Withdrawals</th><th>Closing net income</th><th>Signed by</th><th>Reason</th></tr></thead>
+        <tbody>
+        {% for r in resets %}
+            <tr><td>{{ r.reset_date }}</td><td>{{ r.closing_income }}</td><td>{{ r.closing_expenses }}</td><td>{{ r.closing_cups }}</td><td>{{ r.closing_withdrawals }}</td><td>{{ r.closing_balance }}</td><td>{{ r.signer_name }}</td><td>{{ r.note }}</td></tr>
+        {% else %}<tr><td colspan="8">No resets yet.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+</section>
+{% endblock %}

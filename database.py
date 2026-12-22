@@ -43,6 +43,17 @@ def get_db_connection():
 
     conn.execute("PRAGMA busy_timeout = 30000")
 
+    # Upgrade old databases without deleting any data. A schema version avoids
+    # running DDL on ordinary reads; re-running this migration is safe.
+    try:
+        if conn.execute("PRAGMA user_version").fetchone()[0] < 1:
+            migration = (BASE_DIR / "finance_schema.sql").read_text(encoding="utf-8")
+            conn.executescript("BEGIN IMMEDIATE;\n" + migration +
+                               "\nPRAGMA user_version = 1;\nCOMMIT;")
+    except Exception:
+        conn.close()
+        raise
+
     return conn
 
 

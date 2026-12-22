@@ -2,3 +2,31 @@
 {% macro field(name,label,type='text',value='',required=true) %}<label for="{{ name }}">{{ label }}</label><input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ value }}" {% if required %}required{% endif %}>{% endmacro %}
 {% macro cow_select(cows,required=false) %}<label for="cow_id">Cow</label><select id="cow_id" name="cow_id" {% if required %}required{% endif %}><option value="">{{ 'Select cow' if required else 'General farm expense' }}</option>{% for cow in cows %}<option value="{{ cow.cow_id }}">{{ cow.tag_number }} — {{ cow.cow_name }}</option>{% endfor %}</select>{% endmacro %}
 {% macro table(headers,rows) %}<div class="table-container"><table><thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr></thead><tbody>{% for row in rows %}<tr>{% for v in row %}<td>{{ v if v is not none else '—' }}</td>{% endfor %}</tr>{% else %}<tr><td colspan="{{ headers|length }}">No records yet.</td></tr>{% endfor %}</tbody></table></div>{% endmacro %}
+
+{% macro delete_button(kind, id, owner_id=none) %}
+  {% if g.user.role == 'admin' or owner_id == g.user.user_id %}
+    <form method="post" class="delete-form" action="{{ url_for('finance.delete_entry', kind=kind, entry_id=id) }}"
+          onsubmit="return confirm('Delete this entry permanently? Related totals and reports may change.');">
+      {{ csrf() }}
+      <button class="danger-button" type="submit">Delete</button>
+    </form>
+  {% endif %}
+{% endmacro %}
+
+{% macro deletable_table(headers, rows, kind) %}
+  <div class="table-container">
+    <table>
+      <thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}<th>Action</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            {% for v in row[:-1] %}<td>{{ v if v is not none else '—' }}</td>{% endfor %}
+            <td>{{ delete_button(kind, row[0], row[-1]) }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="{{ headers|length+1 }}">No records yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endmacro %}

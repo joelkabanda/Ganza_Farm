@@ -21,6 +21,7 @@ from werkzeug.security import (
 )
 
 from auth import login_required, admin_required
+from finance import current_balances
 
 import secrets
 import sqlite3
@@ -272,35 +273,8 @@ def dashboard():
         get_db_connection()
     ) as conn:
 
-        # Total milk income
-
-        income = conn.execute("""
-
-            SELECT COALESCE(SUM(total_amount), 0)
-            FROM milk_sales
-
-        """).fetchone()[0]
-
-
-        # Total farm expenses
-
-        expenses = conn.execute("""
-
-            SELECT COALESCE(SUM(amount), 0)
-            FROM expenses
-
-        """).fetchone()[0]
-
-
-        # Total cups of milk sold
-
-        cups = conn.execute("""
-
-            SELECT COALESCE(SUM(cups_sold), 0)
-            FROM milk_sales
-
-        """).fetchone()[0]
-
+        conn.execute("BEGIN")
+        balances = current_balances(conn)
 
         # Total active cows
 
@@ -330,9 +304,6 @@ def dashboard():
         """).fetchone()
 
 
-        # Calculate net income
-
-        net_income = income - expenses
 
 
         # Retrieve recent milk sales
@@ -355,22 +326,16 @@ def dashboard():
         """).fetchall()
 
 
-        chart = conn.execute("SELECT * FROM v_daily_finances WHERE transaction_date BETWEEN date('now','localtime','-29 days') AND date('now','localtime') ORDER BY transaction_date").fetchall()
+        chart = conn.execute("SELECT * FROM v_financial_report WHERE transaction_date BETWEEN date('now','localtime','-29 days') AND date('now','localtime') ORDER BY transaction_date").fetchall()
 
     return render_template(
 
         "dashboard.html",
         chart=chart,
 
-        income=income,
-
-        expenses=expenses,
-
-        cups=cups,
+        **balances,
 
         cows=cows,
-
-        net_income=net_income,
 
         price=price[0] if price else None,
 
@@ -566,12 +531,16 @@ def milk_sales():
         return redirect(url_for('milk_sales'))
     with closing(get_db_connection()) as conn:
         prices = [dict(p) for p in conn.execute('SELECT effective_from,price_per_cup FROM milk_prices ORDER BY effective_from DESC')]
-        sales = conn.execute('SELECT * FROM v_milk_sales ORDER BY sale_date DESC,sale_id DESC').fetchall()
-        summary = conn.execute('SELECT COALESCE(SUM(cups_sold),0) AS cups, COALESCE(SUM(total_amount),0) AS income FROM milk_sales WHERE sale_date=?',(today,)).fetchone()
+        sales = conn.execute('SELECT v.*, s.recorded_by AS owner_id FROM v_milk_sales v JOIN milk_sales s USING(sale_id) ORDER BY v.sale_date DESC,v.sale_id DESC').fetchall()
+        reset = current_balances(conn)['reset']
+        cutoff = reset['sale_cutoff'] if reset else 0
+        summary = conn.execute('SELECT COALESCE(SUM(cups_sold),0) AS cups, COALESCE(SUM(total_amount),0) AS income FROM milk_sales WHERE sale_date=? AND sale_id>?',(today,cutoff)).fetchone()
     return render_template('milk_sales.html',prices=prices,sales=sales,today=today,summary=summary)
 
 from modules import bp
 app.register_blueprint(bp)
+from finance import bp as finance_bp
+app.register_blueprint(finance_bp)
 
 if __name__ == "__main__":
 

@@ -68,9 +68,12 @@
         <h2>Farm Dashboard</h2>
 
         <p class="subtitle">
-            Overall farm financial performance
+            Current accounting cycle · {% if reset %}Started {{ reset.reset_date }} (reset #{{ reset.reset_id }}){% else %}Since records began{% endif %}
         </p>
 
+        {% if g.user.role == 'admin' %}
+        <p><a class="cash-link" href="{{ url_for('finance.cash_management') }}">Record boss withdrawal or reset balances</a></p>
+        {% endif %}
         <div class="dashboard-grid">
 
             <!-- Total milk income -->
@@ -101,7 +104,7 @@
 
             <div class="card">
 
-                <h3>Net Income</h3>
+                <h3>Net Income Available</h3>
 
                 <h2 class="{{ 'negative' if net_income < 0 else 'positive' }}">
 
@@ -111,6 +114,12 @@
 
                 <p>UGX</p>
 
+            </div>
+
+            <div class="card">
+                <h3>Boss Withdrawals</h3>
+                <h2>{{ "{:,}".format(withdrawals) }}</h2>
+                <p>UGX · current cycle</p>
             </div>
 
             <!-- Cups sold -->
@@ -161,14 +170,14 @@
 
         </div>
 
-        <section class="report"><h2>Last 30 days — income and expenses</h2>{% set peak=([1]+chart|map(attribute='total_income')|list+chart|map(attribute='total_expenses')|list)|max %}{% for r in chart %}<div class="chart-row"><small>{{ r.transaction_date }}</small><div class="bar income" style="width:{{ 100*r.total_income/peak }}%"></div><small>Income UGX {{ r.total_income }}</small><div class="bar expense" style="width:{{ 100*r.total_expenses/peak }}%"></div><small>Expenses UGX {{ r.total_expenses }} · Net UGX {{ r.net_income }}</small></div>{% else %}<p>No transactions in this period.</p>{% endfor %}</section><!-- Recent milk sales -->
+        <section class="report"><h2>Last 30 days — historical income and expenses</h2>{% set peak=([1]+chart|map(attribute='total_income')|list+chart|map(attribute='total_expenses')|list)|max %}{% for r in chart %}<div class="chart-row"><small>{{ r.transaction_date }}</small><div class="bar income" style="width:{{ 100*r.total_income/peak }}%"></div><small>Income UGX {{ r.total_income }}</small><div class="bar expense" style="width:{{ 100*r.total_expenses/peak }}%"></div><small>Expenses UGX {{ r.total_expenses }} · Withdrawals UGX {{ r.total_withdrawals }} · Net UGX {{ r.net_income }}</small></div>{% else %}<p>No transactions in this period.</p>{% endfor %}</section><!-- Recent milk sales -->
 
         <section class="report">
 
             <h2>Recent Milk Sales</h2>
 
             <p class="subtitle">
-                Latest five milk sales transactions
+                Latest five milk sales transactions, including earlier cycles
             </p>
 
             <div class="table-container">

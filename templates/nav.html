@@ -28,6 +28,8 @@
 </a>
 
 {% if g.user.role == 'admin' %}
+    <a href="{{ url_for('finance.cash_management') }}">Cash Management</a>
+
 
     <a href="{{ url_for('users') }}">
         Users
