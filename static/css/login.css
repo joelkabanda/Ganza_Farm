@@ -516,3 +516,12 @@ footer,
 }
 
 /* END OF LOGIN STYLES */
+
+
+/* First-time administrator setup */
+.setup-note {
+    margin: 8px 0 18px;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.5;
+}

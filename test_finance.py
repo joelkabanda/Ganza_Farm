@@ -173,6 +173,63 @@ class FinanceTests(unittest.TestCase):
         self.assertEqual(self.scalar("SELECT COUNT(*) FROM milk_prices"),0)
         self.assertEqual(self.scalar("SELECT COUNT(*) FROM expenses"),0)
 
+class AdministratorSetupTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        original = database.DATABASE
+        self.addCleanup(setattr, database, "DATABASE", original)
+        database.DATABASE = Path(tmp.name) / "test.db"
+        with closing(sqlite3.connect(database.DATABASE)) as c, c:
+            c.executescript((database.BASE_DIR / "schema.sql").read_text())
+            c.execute("INSERT INTO users(full_name,username,password_hash,role) VALUES(?,?,?,?)",
+                      ("Existing Worker", "worker", generate_password_hash("worker123"), "attendant"))
+        app.config["TESTING"] = True
+        self.client = app.test_client()
+
+    def register(self, username, role, **request_options):
+        with self.client.session_transaction() as s:
+            token = s["csrf_token"]
+        return self.client.post("/register", data={
+            "csrf_token": token, "full_name": username, "username": username,
+            "password": "test123", "confirm_password": "test123", "role": role,
+        }, **request_options)
+
+    def count_admins(self):
+        with closing(database.get_db_connection()) as conn:
+            return conn.execute("SELECT COUNT(*) FROM users WHERE role='admin'").fetchone()[0]
+
+    def test_first_administrator_and_existing_attendant(self):
+        page = self.client.get("/register")
+        self.assertIn(b"Administrator (Boss)", page.data)
+        # The original attendant remains; creating the first admin is separate.
+        self.assertEqual(self.register("boss", "admin").status_code, 302)
+        self.assertEqual(self.count_admins(), 1)
+        self.assertNotIn(b"Administrator (Boss)", self.client.get("/register").data)
+        # A crafted role submission after setup must not create another admin.
+        self.assertEqual(self.register("intruder", "admin").status_code, 302)
+        self.assertEqual(self.count_admins(), 1)
+        with closing(database.get_db_connection()) as conn:
+            self.assertEqual(conn.execute("SELECT role FROM users WHERE username='worker'").fetchone()[0], "attendant")
+            self.assertIsNone(conn.execute("SELECT role FROM users WHERE username='intruder'").fetchone())
+        self.assertEqual(self.register("newworker", "attendant").status_code, 302)
+        self.client.get("/login")
+        with self.client.session_transaction() as s:
+            token = s["csrf_token"]
+        self.client.post("/login", data={"csrf_token": token, "username": "boss", "password": "test123"})
+        self.assertEqual(self.client.get("/cash-management").status_code, 200)
+        self.assertIn(b"Cash Management", self.client.get("/").data)
+
+    def test_remote_client_cannot_bootstrap_administrator(self):
+        remote = {"environ_overrides": {"REMOTE_ADDR": "192.168.1.12"}}
+        self.assertNotIn(b"Administrator (Boss)", self.client.get("/register", **remote).data)
+        self.assertEqual(self.register("remoteadmin", "admin", **remote).status_code, 302)
+        self.assertEqual(self.count_admins(), 0)
+        self.assertEqual(self.register("forwarded", "admin", headers={"X-Forwarded-For": "192.168.1.12"}).status_code, 302)
+        self.assertEqual(self.count_admins(), 0)
+        self.assertEqual(self.register("remoteworker", "attendant", **remote).status_code, 302)
+        self.assertEqual(self.count_admins(), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

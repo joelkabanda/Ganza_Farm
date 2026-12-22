@@ -55,6 +55,17 @@
                        name="csrf_token"
                        value="{{ csrf_token }}">
 
+                {% if can_create_admin %}
+                <label for="role">Account Type</label>
+                <select id="role" name="role" required>
+                    <option value="attendant">Farm Attendant</option>
+                    <option value="admin">Administrator (Boss)</option>
+                </select>
+                <p class="setup-note">First-time setup: select Administrator (Boss) to unlock Cash Management. This option disappears after the first administrator is registered.</p>
+                {% else %}
+                <p class="setup-note">This page creates Farm Attendant accounts. Administrators create additional administrators from User Management.</p>
+                {% endif %}
+
                 <!-- Full name -->
 
                 <label for="full_name">

@@ -102,6 +102,17 @@ def protect_forms():
 # CREATE ACCOUNT
 # ==========================================
 
+def local_admin_setup_allowed(conn):
+    # Only allow first-administrator setup on the host computer, not over Wi-Fi.
+    if request.remote_addr not in ("127.0.0.1", "::1", "::ffff:127.0.0.1"):
+        return False
+    if request.host not in ("localhost", "127.0.0.1", "[::1]") and not request.host.startswith(("localhost:", "127.0.0.1:", "[::1]:")):
+        return False
+    if request.headers.get("Forwarded") or request.headers.get("X-Forwarded-For"):
+        return False
+    return conn.execute("SELECT 1 FROM users WHERE role='admin' LIMIT 1").fetchone() is None
+
+
 @app.route("/register", methods=["GET", "POST"])
 def register():
 
@@ -123,9 +134,14 @@ def register():
             "confirm_password", ""
         )
 
+        role = request.form.get("role", "attendant")
+
         # Validate registration information
 
-        if not full_name or not username or not password:
+        if role not in ("admin", "attendant"):
+            flash("Invalid account type.")
+
+        elif not full_name or not username or not password:
 
             flash("All fields are required.")
 
@@ -152,6 +168,12 @@ def register():
                 ) as conn:
 
                     with conn:
+                        # Serialize setup with other registration/user creation
+                        # requests, and recheck eligibility inside the write lock.
+                        conn.execute("BEGIN IMMEDIATE")
+                        if role == "admin" and not local_admin_setup_allowed(conn):
+                            flash("Administrator setup is available only on the host computer and only when no administrator account exists.")
+                            return redirect(url_for("register"))
 
                         conn.execute("""
                             INSERT INTO users
@@ -164,13 +186,14 @@ def register():
                             )
 
                             VALUES (
-                                ?, ?, ?, 'attendant', 1
+                                ?, ?, ?, ?, 1
                             )
 
                         """, (
                             full_name,
                             username,
-                            password_hash
+                            password_hash,
+                            role
                         ))
 
                 flash(
@@ -188,7 +211,10 @@ def register():
                 app.logger.exception("Database write failed")
                 flash("Database temporarily unavailable. Please try again.")
 
-    return render_template("register.html")
+    with closing(get_db_connection()) as conn:
+        can_create_admin = local_admin_setup_allowed(conn)
+
+    return render_template("register.html", can_create_admin=can_create_admin)
 
 
 # ==========================================
